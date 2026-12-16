@@ -66,10 +66,14 @@ async function loadRenderers(): Promise<Renderers> {
 }
 
 async function domReady(dom: JSDOM) {
-  if (dom.window.document.readyState !== 'loading') return
-  await new Promise<void>((resolve) => {
+  if (dom.window.document.readyState === 'complete') return
+  const ready = new Promise<void>((resolve) => {
     dom.window.document.addEventListener('DOMContentLoaded', () => resolve(), { once: true })
   })
+  if (vi.isFakeTimers()) {
+    await vi.advanceTimersByTimeAsync(0)
+  }
+  await ready
 }
 
 async function loadLocalizedStatusPage(
